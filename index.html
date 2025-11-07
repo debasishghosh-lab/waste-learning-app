@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Segregation Learning App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        /* Draggable item styles */
+        .draggable {
+            cursor: move;
+            transition: transform 0.2s;
+        }
+        .draggable:hover {
+            transform: scale(1.1);
+        }
+        .dragging {
+            opacity: 0.5;
+        }
+        .dustbin {
+            min-height: 200px;
+            transition: all 0.3s;
+        }
+        .dustbin.drag-over {
+            border-color: #3b82f6;
+            background-color: #dbeafe;
+        }
+        .correct {
+            border-color: #10b981 !important;
+            background-color: #d1fae5 !important;
+        }
+        .incorrect {
+            border-color: #ef4444 !important;
+            background-color: #fee2e2 !important;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-blue-50 min-h-screen">
+    
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-green-600">♻️ EcoLearn</span>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="showSection('home')" class="nav-btn px-4 py-2 rounded-lg text-gray-700 hover:bg-green-100 hover:text-green-600 transition">Home</button>
+                    <button onclick="showSection('game')" class="nav-btn px-4 py-2 rounded-lg text-gray-700 hover:bg-green-100 hover:text-green-600 transition">Game</button>
+                    <button onclick="showSection('quiz')" class="nav-btn px-4 py-2 rounded-lg text-gray-700 hover:bg-green-100 hover:text-green-600 transition">Quiz</button>
+                    <button onclick="showSection('awareness')" class="nav-btn px-4 py-2 rounded-lg text-gray-700 hover:bg-green-100 hover:text-green-600 transition">Awareness</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- HOME SECTION -->
+        <section id="home" class="section-content fade-in">
+            <!-- Hero Section -->
+            <div class="text-center mb-16 relative">
+                <div class="absolute inset-0 flex items-center justify-center opacity-10">
+                    <span class="text-9xl">♻️</span>
+                </div>
+                <div class="relative z-10">
+                    <h1 class="text-6xl md:text-7xl font-bold text-gray-800 mb-6 leading-tight">
+                        Waste Segregation<br/>
+                        <span class="text-green-600">Learning App</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                        Learn to segregate waste effectively and make a positive impact on our environment 🌍
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <button onclick="showSection('game')" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
+                            🎮 Play Game
+                        </button>
+                        <button onclick="showSection('quiz')" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-8 rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
+                            📝 Take Quiz
+                        </button>
+                        <button onclick="showSection('awareness')" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-4 px-8 rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
+                            📚 Learn More
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Section -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+                <div class="bg-gradient-to-br from-green-400 to-green-600 rounded-xl shadow-lg p-6 text-white text-center transform hover:scale-105 transition-all">
+                    <div class="text-5xl mb-3">🌱</div>
+                    <div class="text-4xl font-bold mb-2">75%</div>
+                    <p class="text-lg">Waste Can Be Recycled</p>
+                </div>
+                <div class="bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl shadow-lg p-6 text-white text-center transform hover:scale-105 transition-all">
+                    <div class="text-5xl mb-3">🌍</div>
+                    <div class="text-4xl font-bold mb-2">30%</div>
+                    <p class="text-lg">Landfill Reduction Possible</p>
+                </div>
+                <div class="bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl shadow-lg p-6 text-white text-center transform hover:scale-105 transition-all">
+                    <div class="text-5xl mb-3">🌳</div>
+                    <div class="text-4xl font-bold mb-2">17</div>
+                    <p class="text-lg">Trees Saved Per Ton Recycled</p>
+                </div>
+            </div>
+
+            <!-- Waste Types Section Title -->
+            <div class="text-center mb-10">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Understanding Waste Types</h2>
+                <p class="text-lg text-gray-600">Click on each card to learn more about different waste categories</p>
+            </div>
+
+            <!-- Info Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+                
+                <!-- Dry Waste Card -->
+                <div onclick="openModal('dry')" class="bg-white rounded-xl shadow-lg p-8 cursor-pointer hover:shadow-2xl hover:-translate-y-3 transition-all duration-300 border-t-4 border-yellow-500">
+                    <div class="text-6xl text-center mb-4">📄</div>
+                    <h3 class="text-2xl font-bold text-gray-800 text-center mb-3">Dry Waste</h3>
+                    <p class="text-gray-600 text-center mb-4">Non-biodegradable materials that stay dry</p>
+                    <div class="text-center">
+                        <span class="inline-block bg-yellow-100 text-yellow-800 text-xs font-semibold px-3 py-1 rounded-full">Paper • Plastic • Metal</span>
+                    </div>
+                </div>
+
+                <!-- Wet Waste Card -->
+                <div onclick="openModal('wet')" class="bg-white rounded-xl shadow-lg p-8 cursor-pointer hover:shadow-2xl hover:-translate-y-3 transition-all duration-300 border-t-4 border-green-500">
+                    <div class="text-6xl text-center mb-4">🍎</div>
+                    <h3 class="text-2xl font-bold text-gray-800 text-center mb-3">Wet Waste</h3>
+                    <p class="text-gray-600 text-center mb-4">Organic materials that decompose naturally</p>
+                    <div class="text-center">
+                        <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full">Food • Garden • Organic</span>
+                    </div>
+                </div>
+
+                <!-- Recyclable Waste Card -->
+                <div onclick="openModal('recyclable')" class="bg-white rounded-xl shadow-lg p-8 cursor-pointer hover:shadow-2xl hover:-translate-y-3 transition-all duration-300 border-t-4 border-blue-500">
+                    <div class="text-6xl text-center mb-4">♻️</div>
+                    <h3 class="text-2xl font-bold text-gray-800 text-center mb-3">Recyclable Waste</h3>
+                    <p class="text-gray-600 text-center mb-4">Materials that can be reprocessed</p>
+                    <div class="text-center">
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full">Glass • Cans • E-waste</span>
+                    </div>
+                </div>
+
+                <!-- Hazardous Waste Card -->
+                <div onclick="openModal('hazardous')" class="bg-white rounded-xl shadow-lg p-8 cursor-pointer hover:shadow-2xl hover:-translate-y-3 transition-all duration-300 border-t-4 border-red-500">
+                    <div class="text-6xl text-center mb-4">☢️</div>
+                    <h3 class="text-2xl font-bold text-gray-800 text-center mb-3">Hazardous Waste</h3>
+                    <p class="text-gray-600 text-center mb-4">Dangerous materials requiring special care</p>
+                    <div class="text-center">
+                        <span class="inline-block bg-red-100 text-red-800 text-xs font-semibold px-3 py-1 rounded-full">Batteries • Chemicals</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Why Segregate Section -->
+            <div class="bg-gradient-to-r from-green-500 via-blue-500 to-purple-500 rounded-2xl shadow-2xl p-8 md:p-12 text-white mb-16">
+                <div class="text-center mb-8">
+                    <h2 class="text-4xl font-bold mb-4">Why Waste Segregation Matters</h2>
+                    <p class="text-xl opacity-90">Small actions today create a sustainable tomorrow</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="text-center bg-white bg-opacity-20 backdrop-blur-lg rounded-xl p-6">
+                        <div class="text-4xl mb-3">🌊</div>
+                        <h4 class="font-bold text-lg mb-2">Reduces Pollution</h4>
+                        <p class="text-sm opacity-90">Keeps harmful waste away from water and soil</p>
+                    </div>
+                    <div class="text-center bg-white bg-opacity-20 backdrop-blur-lg rounded-xl p-6">
+                        <div class="text-4xl mb-3">💰</div>
+                        <h4 class="font-bold text-lg mb-2">Saves Money</h4>
+                        <p class="text-sm opacity-90">Reduces waste management costs significantly</p>
+                    </div>
+                    <div class="text-center bg-white bg-opacity-20 backdrop-blur-lg rounded-xl p-6">
+                        <div class="text-4xl mb-3">⚡</div>
+                        <h4 class="font-bold text-lg mb-2">Conserves Energy</h4>
+                        <p class="text-sm opacity-90">Recycling uses less energy than new production</p>
+                    </div>
+                    <div class="text-center bg-white bg-opacity-20 backdrop-blur-lg rounded-xl p-6">
+                        <div class="text-4xl mb-3">🐾</div>
+                        <h4 class="font-bold text-lg mb-2">Protects Wildlife</h4>
+                        <p class="text-sm opacity-90">Prevents animals from consuming toxic waste</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="text-center bg-white rounded-2xl shadow-xl p-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Ready to Make a Difference?</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Start your journey towards sustainable waste management. Play our interactive game, test your knowledge with our quiz, or explore our learning resources!
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="showSection('game')" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-4 px-10 rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
+                        Start Learning Now →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GAME SECTION -->
+        <section id="game" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Drag & Drop Segregation Game</h2>
+                <p class="text-lg text-gray-600 mb-4">Drag the waste items to the correct dustbin!</p>
+                <div class="bg-white rounded-lg shadow-md p-4 inline-block">
+                    <span class="text-lg font-semibold">Score: <span id="score" class="text-green-600">0</span></span>
+                    <span class="mx-4">|</span>
+                    <span class="text-lg font-semibold">Wrong: <span id="wrong" class="text-red-600">0</span></span>
+                </div>
+            </div>
+
+            <!-- Dustbins Container -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Dry Waste Dustbin -->
+                <div class="dustbin bg-white rounded-xl shadow-lg p-6 border-4 border-dashed border-gray-300" 
+                     data-type="dry" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <div class="text-center">
+                        <div class="text-5xl mb-3">🗑️</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Dry Waste</h3>
+                        <p class="text-sm text-gray-600">Paper, plastic, metal</p>
+                    </div>
+                    <div class="dropped-items mt-4 space-y-2"></div>
+                </div>
+
+                <!-- Wet Waste Dustbin -->
+                <div class="dustbin bg-white rounded-xl shadow-lg p-6 border-4 border-dashed border-gray-300" 
+                     data-type="wet" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <div class="text-center">
+                        <div class="text-5xl mb-3">🗑️</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Wet Waste</h3>
+                        <p class="text-sm text-gray-600">Food, organic matter</p>
+                    </div>
+                    <div class="dropped-items mt-4 space-y-2"></div>
+                </div>
+
+                <!-- Hazardous Waste Dustbin -->
+                <div class="dustbin bg-white rounded-xl shadow-lg p-6 border-4 border-dashed border-gray-300" 
+                     data-type="hazardous" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <div class="text-center">
+                        <div class="text-5xl mb-3">☢️</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Hazardous Waste</h3>
+                        <p class="text-sm text-gray-600">Batteries, chemicals</p>
+                    </div>
+                    <div class="dropped-items mt-4 space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Draggable Items -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Waste Items to Segregate</h3>
+                <div id="draggableItems" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                    <!-- Items will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Game Controls -->
+            <div class="text-center">
+                <button onclick="resetGame()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition mr-4">
+                    Reset Game
+                </button>
+                <button onclick="showGameResults()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition">
+                    Show Results
+                </button>
+            </div>
+        </section>
+
+        <!-- QUIZ SECTION -->
+        <section id="quiz" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Waste Segregation Quiz</h2>
+                <p class="text-lg text-gray-600">Test your knowledge about waste management!</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-8 max-w-3xl mx-auto">
+                <form id="quizForm">
+                    <!-- Question 1 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">1. Which of the following is considered wet waste?</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q1" value="a" class="mr-3 w-5 h-5">
+                                <span>Plastic bottles</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q1" value="b" class="mr-3 w-5 h-5">
+                                <span>Fruit peels and vegetable scraps</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q1" value="c" class="mr-3 w-5 h-5">
+                                <span>Old newspapers</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q1" value="d" class="mr-3 w-5 h-5">
+                                <span>Used batteries</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">2. What should you do with batteries and electronic waste?</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q2" value="a" class="mr-3 w-5 h-5">
+                                <span>Throw them in wet waste bin</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q2" value="b" class="mr-3 w-5 h-5">
+                                <span>Dispose in hazardous waste collection</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q2" value="c" class="mr-3 w-5 h-5">
+                                <span>Burn them</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q2" value="d" class="mr-3 w-5 h-5">
+                                <span>Bury them in the garden</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">3. Which material is recyclable?</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q3" value="a" class="mr-3 w-5 h-5">
+                                <span>Food waste</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q3" value="b" class="mr-3 w-5 h-5">
+                                <span>Glass bottles and jars</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q3" value="c" class="mr-3 w-5 h-5">
+                                <span>Medical waste</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q3" value="d" class="mr-3 w-5 h-5">
+                                <span>Used tissues</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 4 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">4. What is the main benefit of waste segregation?</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q4" value="a" class="mr-3 w-5 h-5">
+                                <span>Makes waste look organized</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q4" value="b" class="mr-3 w-5 h-5">
+                                <span>Reduces environmental pollution and enables recycling</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q4" value="c" class="mr-3 w-5 h-5">
+                                <span>Creates more waste</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q4" value="d" class="mr-3 w-5 h-5">
+                                <span>Takes up more space</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 5 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">5. Paper and cardboard belong to which waste category?</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q5" value="a" class="mr-3 w-5 h-5">
+                                <span>Wet waste</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q5" value="b" class="mr-3 w-5 h-5">
+                                <span>Dry waste / Recyclable</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q5" value="c" class="mr-3 w-5 h-5">
+                                <span>Hazardous waste</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q5" value="d" class="mr-3 w-5 h-5">
+                                <span>Electronic waste</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 6 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">6. Which of these is NOT a hazardous waste?</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q6" value="a" class="mr-3 w-5 h-5">
+                                <span>Paint cans</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q6" value="b" class="mr-3 w-5 h-5">
+                                <span>Old medicines</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q6" value="c" class="mr-3 w-5 h-5">
+                                <span>Banana peels</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q6" value="d" class="mr-3 w-5 h-5">
+                                <span>Pesticides</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 7 -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">7. What happens to properly segregated waste?</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q7" value="a" class="mr-3 w-5 h-5">
+                                <span>It all goes to the same landfill</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q7" value="b" class="mr-3 w-5 h-5">
+                                <span>It can be recycled, composted, or safely disposed based on type</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q7" value="c" class="mr-3 w-5 h-5">
+                                <span>It gets burned immediately</span>
+                            </label>
+                            <label class="flex items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="radio" name="q7" value="d" class="mr-3 w-5 h-5">
+                                <span>Nothing special happens</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-8">
+                        <button type="button" onclick="submitQuiz()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition">
+                            Submit Quiz
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Quiz Results (Hidden initially) -->
+                <div id="quizResults" class="hidden mt-8 p-6 bg-green-50 rounded-lg border-2 border-green-500">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Quiz Results</h3>
+                    <p class="text-xl text-center mb-4">Your Score: <span id="quizScore" class="text-green-600 font-bold">0</span> / 7</p>
+                    <p id="quizMessage" class="text-center text-lg"></p>
+                    <div class="text-center mt-4">
+                        <button onclick="retakeQuiz()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition">
+                            Retake Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AWARENESS SECTION -->
+        <section id="awareness" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Awareness & Learning</h2>
+                <p class="text-lg text-gray-600">Understanding the importance of waste segregation</p>
+            </div>
+
+            <div class="space-y-8">
+                <!-- Importance Card -->
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <div class="flex items-center mb-4">
+                        <span class="text-4xl mr-4">🌍</span>
+                        <h3 class="text-2xl font-bold text-gray-800">Importance of Waste Segregation</h3>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed">
+                        Waste segregation is the process of dividing waste into different categories based on their composition and disposal requirements. Proper segregation at the source helps in effective waste management, reduces environmental pollution, and enables efficient recycling and composting. By separating our waste, we contribute to a cleaner environment and help conserve natural resources for future generations. It also reduces the burden on landfills and minimizes harmful emissions from waste processing facilities.
+                    </p>
+                </div>
+
+                <!-- Environmental Impact Card -->
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <div class="flex items-center mb-4">
+                        <span class="text-4xl mr-4">🌱</span>
+                        <h3 class="text-2xl font-bold text-gray-800">Environmental Impact</h3>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed">
+                        When waste is not properly segregated, it leads to severe environmental consequences. Mixed waste contaminates recyclable materials, making them unsuitable for recycling. Organic waste mixed with other waste produces methane, a potent greenhouse gas that contributes to climate change. Hazardous waste mixed with regular waste can contaminate soil and water sources, affecting ecosystems and human health. Proper segregation helps reduce carbon footprint, conserve energy, protect biodiversity, and maintain the health of our planet's ecosystems.
+                    </p>
+                </div>
+
+                <!-- Tips Card -->
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <div class="flex items-center mb-4">
+                        <span class="text-4xl mr-4">💡</span>
+                        <h3 class="text-2xl font-bold text-gray-800">Tips for Better Waste Management</h3>
+                    </div>
+                    <div class="space-y-4 text-gray-700">
+                        <div class="flex items-start">
+                            <span class="text-green-500 font-bold mr-3">•</span>
+                            <p><strong>Reduce:</strong> Buy only what you need and choose products with minimal packaging. Avoid single-use plastics and opt for reusable alternatives.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 font-bold mr-3">•</span>
+                            <p><strong>Reuse:</strong> Find creative ways to reuse items before discarding them. Donate or repurpose items that are still in good condition.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 font-bold mr-3">•</span>
+                            <p><strong>Recycle:</strong> Clean and separate recyclable materials properly. Learn about local recycling guidelines and follow them diligently.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 font-bold mr-3">•</span>
+                            <p><strong>Compost:</strong> Turn your organic waste into nutrient-rich compost for gardening. This reduces waste and creates valuable soil amendments.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 font-bold mr-3">•</span>
+                            <p><strong>Educate:</strong> Share knowledge about proper waste segregation with family, friends, and community members to create widespread impact.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 font-bold mr-3">•</span>
+                            <p><strong>Dispose Responsibly:</strong> Take hazardous waste to designated collection centers. Never dump waste in unauthorized areas or water bodies.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Card -->
+                <div class="bg-gradient-to-r from-green-500 to-blue-500 rounded-xl shadow-lg p-8 text-white">
+                    <h3 class="text-2xl font-bold mb-6 text-center">Did You Know?</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="text-center">
+                            <div class="text-4xl font-bold mb-2">75%</div>
+                            <p>of waste can be recycled or composted</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl font-bold mb-2">30%</div>
+                            <p>reduction in landfill waste with proper segregation</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-4xl font-bold mb-2">1 Ton</div>
+                            <p>of recycled paper saves 17 trees</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal for Info Cards -->
+    <div id="infoModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-8 relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-3xl">&times;</button>
+            <div id="modalContent">
+                <!-- Content will be inserted by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ========== NAVIGATION FUNCTIONS ==========
+        
+        /**
+         * Show specific section and hide others
+         * @param {string} sectionId - ID of section to show
+         */
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section-content');
+            sections.forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            targetSection.classList.remove('hidden');
+            targetSection.classList.add('fade-in');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ========== MODAL FUNCTIONS ==========
+        
+        /**
+         * Modal content data for each waste type
+         */
+        const modalData = {
+            dry: {
+                title: "Dry Waste",
+                icon: "📄",
+                description: "Dry waste refers to non-biodegradable waste that is dry in nature and does not decompose easily.",
+                examples: "Paper, cardboard, plastic bottles, metal cans, glass, packaging materials, cloth, rubber, leather items, tetra packs",
+                importance: "Proper segregation of dry waste allows for effective recycling, reducing the need for raw materials and conserving natural resources. It prevents contamination of recyclable materials and helps reduce landfill burden."
+            },
+            wet: {
+                title: "Wet Waste",
+                icon: "🍎",
+                description: "Wet waste consists of organic, biodegradable waste that decomposes naturally and can be converted into compost.",
+                examples: "Fruit and vegetable peels, food leftovers, tea bags, coffee grounds, eggshells, garden waste, flowers, leaves",
+                importance: "Wet waste can be composted to create nutrient-rich fertilizer for plants. This reduces methane emissions from landfills and returns valuable nutrients to the soil, supporting sustainable agriculture."
+            },
+            recyclable: {
+                title: "Recyclable Waste",
+                icon: "♻️",
+                description: "Recyclable waste includes materials that can be processed and transformed into new products, reducing environmental impact.",
+                examples: "Glass bottles and jars, aluminum cans, steel containers, paper products, cardboard boxes, certain plastics (check recycling codes), electronics (e-waste)",
+                importance: "Recycling conserves natural resources, saves energy, reduces pollution, and decreases greenhouse gas emissions. One recycled aluminum can saves enough energy to power a laptop for 3 hours!"
+            },
+            hazardous: {
+                title: "Hazardous Waste",
+                icon: "☢️",
+                description: "Hazardous waste contains dangerous substances that can harm human health and the environment if not disposed of properly.",
+                examples: "Batteries, electronic waste, paint cans, pesticides, cleaning chemicals, old medicines, fluorescent bulbs, motor oil, thermometers",
+                importance: "Hazardous waste requires special handling and disposal to prevent soil and water contamination, protect wildlife, and ensure public health. Never mix hazardous waste with regular waste!"
+            }
+        };
+
+        /**
+         * Open modal with specific waste type information
+         * @param {string} type - Type of waste (dry, wet, recyclable, hazardous)
+         */
+        function openModal(type) {
+            const modal = document.getElementById('infoModal');
+            const modalContent = document.getElementById('modalContent');
+            const data = modalData[type];
+            
+            modalContent.innerHTML = `
+                <div class="text-center mb-6">
+                    <div class="text-6xl mb-4">${data.icon}</div>
+                    <h2 class="text-3xl font-bold text-gray-800">${data.title}</h2>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">What is it?</h3>
+                        <p class="text-gray-700">${data.description}</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Examples:</h3>
+                        <p class="text-gray-700">${data.examples}</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Why it's important:</h3>
+                        <p class="text-gray-700">${data.importance}</p>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        /**
+         * Close the modal
+         */
+        function closeModal() {
+            const modal = document.getElementById('infoModal');
+            modal.classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('infoModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // ========== DRAG AND DROP GAME ==========
+        
+        /**
+         * Waste items data for the game
+         * Each item has: emoji, name, and correct waste type
+         */
+        const wasteItems = [
+            { emoji: "🍌", name: "Banana Peel", type: "wet" },
+            { emoji: "📰", name: "Newspaper", type: "dry" },
+            { emoji: "🔋", name: "Battery", type: "hazardous" },
+            { emoji: "🍎", name: "Apple Core", type: "wet" },
+            { emoji: "🥫", name: "Aluminum Can", type: "dry" },
+            { emoji: "💊", name: "Medicine", type: "hazardous" },
+            { emoji: "🥕", name: "Vegetable Scraps", type: "wet" },
+            { emoji: "📦", name: "Cardboard Box", type: "dry" },
+            { emoji: "🧪", name: "Chemical Bottle", type: "hazardous" },
+            { emoji: "☕", name: "Coffee Grounds", type: "wet" }
+        ];
+
+        let gameScore = 0;
+        let wrongAttempts = 0;
+        let itemsPlaced = [];
+
+        /**
+         * Initialize the drag and drop game
+         */
+        function initializeGame() {
+            const container = document.getElementById('draggableItems');
+            container.innerHTML = '';
+            
+            wasteItems.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'draggable bg-white p-4 rounded-lg shadow-md text-center cursor-move';
+                itemDiv.draggable = true;
+                itemDiv.id = `item-${index}`;
+                itemDiv.dataset.type = item.type;
+                itemDiv.innerHTML = `
+                    <div class="text-4xl mb-2">${item.emoji}</div>
+                    <div class="text-sm font-semibold text-gray-700">${item.name}</div>
+                `;
+                
+                // Add drag event listeners
+                itemDiv.addEventListener('dragstart', dragStart);
+                itemDiv.addEventListener('dragend', dragEnd);
+                
+                container.appendChild(itemDiv);
+            });
+        }
+
+        /**
+         * Handle drag start event
+         */
+        function dragStart(e) {
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', e.currentTarget.id);
+        }
+
+        /**
+         * Handle drag end event
+         */
+        function dragEnd(e) {
+            e.currentTarget.classList.remove('dragging');
+        }
+
+        /**
+         * Allow drop on dustbin
+         */
+        function allowDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        /**
+         * Handle drag leave event
+         */
+        function dragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        /**
+         * Handle drop event on dustbin
+         */
+        function drop(e) {
+            e.preventDefault();
+            const dustbin = e.currentTarget;
+            dustbin.classList.remove('drag-over');
+            
+            const itemId = e.dataTransfer.getData('text/html');
+            const draggedItem = document.getElementById(itemId);
+            
+            if (!draggedItem || itemsPlaced.includes(itemId)) {
+                return;
+            }
+            
+            const itemType = draggedItem.dataset.type;
+            const dustbinType = dustbin.dataset.type;
+            
+            // Check if item is dropped in correct dustbin
+            if (itemType === dustbinType) {
+                // Correct placement
+                gameScore++;
+                dustbin.classList.add('correct');
+                setTimeout(() => dustbin.classList.remove('correct'), 1000);
+                
+                // Move item to dustbin
+                const droppedItems = dustbin.querySelector('.dropped-items');
+                draggedItem.classList.remove('draggable');
+                draggedItem.draggable = false;
+                draggedItem.classList.add('opacity-75', 'scale-90');
+                droppedItems.appendChild(draggedItem);
+                
+                itemsPlaced.push(itemId);
+            } else {
+                // Wrong placement
+                wrongAttempts++;
+                dustbin.classList.add('incorrect');
+                setTimeout(() => dustbin.classList.remove('incorrect'), 1000);
+                
+                // Show try again message
+                showNotification('Wrong bin! Try again.', 'error');
+            }
+            
+            // Update score display
+            document.getElementById('score').textContent = gameScore;
+            document.getElementById('wrong').textContent = wrongAttempts;
+        }
+
+        /**
+         * Reset the game to initial state
+         */
+        function resetGame() {
+            gameScore = 0;
+            wrongAttempts = 0;
+            itemsPlaced = [];
+            
+            document.getElementById('score').textContent = '0';
+            document.getElementById('wrong').textContent = '0';
+            
+            // Clear all dustbins
+            document.querySelectorAll('.dropped-items').forEach(container => {
+                container.innerHTML = '';
+            });
+            
+            // Reinitialize items
+            initializeGame();
+            
+            showNotification('Game reset! Start segregating.', 'success');
+        }
+
+        /**
+         * Show game results
+         */
+        function showGameResults() {
+            const totalItems = wasteItems.length;
+            const percentage = Math.round((gameScore / totalItems) * 100);
+            
+            let message = '';
+            if (percentage === 100) {
+                message = `Perfect! 🎉 You correctly segregated all ${gameScore} items!`;
+            } else if (percentage >= 70) {
+                message = `Great job! You got ${gameScore} out of ${totalItems} correct.`;
+            } else if (percentage >= 50) {
+                message = `Good effort! You got ${gameScore} out of ${totalItems} correct. Keep learning!`;
+            } else {
+                message = `You got ${gameScore} out of ${totalItems} correct. Try again to improve!`;
+            }
+            
+            alert(`Game Results\n\n${message}\n\nCorrect: ${gameScore}\nWrong Attempts: ${wrongAttempts}\nScore: ${percentage}%`);
+        }
+
+        /**
+         * Show notification message
+         */
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 p-4 rounded-lg shadow-lg z-50 ${
+                type === 'error' ? 'bg-red-500' : 'bg-green-500'
+            } text-white font-semibold`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 2000);
+        }
+
+        // ========== QUIZ FUNCTIONS ==========
+        
+        /**
+         * Correct answers for the quiz
+         */
+        const quizAnswers = {
+            q1: 'b',  // Fruit peels and vegetable scraps
+            q2: 'b',  // Dispose in hazardous waste collection
+            q3: 'b',  // Glass bottles and jars
+            q4: 'b',  // Reduces environmental pollution and enables recycling
+            q5: 'b',  // Dry waste / Recyclable
+            q6: 'c',  // Banana peels
+            q7: 'b'   // It can be recycled, composted, or safely disposed based on type
+        };
+
+        /**
+         * Submit and grade the quiz
+         */
+        function submitQuiz() {
+            const form = document.getElementById('quizForm');
+            let score = 0;
+            let allAnswered = true;
+            
+            // Check each question
+            for (let question in quizAnswers) {
+                const selected = form.querySelector(`input[name="${question}"]:checked`);
+                
+                if (!selected) {
+                    allAnswered = false;
+                } else if (selected.value === quizAnswers[question]) {
+                    score++;
+                }
+            }
+            
+            if (!allAnswered) {
+                alert('Please answer all questions before submitting!');
+                return;
+            }
+            
+            // Display results
+            const resultsDiv = document.getElementById('quizResults');
+            const scoreSpan = document.getElementById('quizScore');
+            const messageP = document.getElementById('quizMessage');
+            
+            scoreSpan.textContent = score;
+            
+            // Generate message based on score
+            const percentage = (score / 7) * 100;
+            let message = '';
+            
+            if (percentage === 100) {
+                message = '🎉 Perfect score! You are a waste segregation expert!';
+            } else if (percentage >= 70) {
+                message = '👍 Great job! You have a good understanding of waste segregation.';
+            } else if (percentage >= 50) {
+                message = '👌 Good effort! Review the awareness section to improve your knowledge.';
+            } else {
+                message = '📚 Keep learning! Visit the awareness section to understand waste segregation better.';
+            }
+            
+            messageP.textContent = message;
+            
+            // Hide form and show results
+            form.classList.add('hidden');
+            resultsDiv.classList.remove('hidden');
+            
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        /**
+         * Reset quiz for retaking
+         */
+        function retakeQuiz() {
+            const form = document.getElementById('quizForm');
+            const resultsDiv = document.getElementById('quizResults');
+            
+            // Clear all selections
+            form.reset();
+            
+            // Show form and hide results
+            form.classList.remove('hidden');
+            resultsDiv.classList.add('hidden');
+            
+            // Scroll to top of quiz
+            document.getElementById('quiz').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ========== INITIALIZATION ==========
+        
+        /**
+         * Initialize the application when page loads
+         */
+        window.addEventListener('DOMContentLoaded', function() {
+            // Initialize the game
+            initializeGame();
+            
+            // Show home section by default
+            showSection('home');
+        });
+    </script>
+</body>
+</html>
